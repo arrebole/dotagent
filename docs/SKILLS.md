@@ -9,3 +9,8 @@
 ### Herdr
 
 重要`SKILL`, 使用`herdr-core`来作为守护进程，可让多个`Agent`互相发现，用于多`Agent`通讯协作任务,会话持久。
+
+
+### Rex
+
+重要`SKILL`,  用于后续替代 Herdr 方案。
