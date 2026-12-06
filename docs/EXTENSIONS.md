@@ -1,27 +1,14 @@
 # Pi extensions
 
-Pi extensions for **pi 1.5.2 or later** and **Node.js 22.19 or later**. The websearch extension uses native provider authentication and `@earendil-works/pi-schema`; older pi APIs and TypeBox schemas are not supported by this package.
-
 ## Install
 
 ```bash
 pi install git:github.com/arrebole/dotagent
 ```
 
-To select only websearch in `~/.pi/agent/settings.json`:
+## Extensions
 
-```json
-{
-  "packages": [
-    {
-      "source": "git:github.com/arrebole/dotagent",
-      "extensions": ["extensions/websearch/index.ts"]
-    }
-  ]
-}
-```
-
-## Web search Authentication
+### Web search
 
 Use pi's native login commands inside a session:
 

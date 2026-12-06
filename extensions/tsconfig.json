@@ -19,7 +19,7 @@
     "skipLibCheck": true
   },
   "include": [
-    "extensions/**/*.ts",
+    "websearch/**/*.ts",
     "tests/**/*.ts"
   ],
   "exclude": [
