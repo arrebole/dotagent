@@ -1,1 +1,0 @@
-npx skills add https://github.com/github/awesome-copilot --skill git-commit

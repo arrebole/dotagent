@@ -1,1 +1,0 @@
-npx skills add https://github.com/t8y2/dbx --skill dbx
