@@ -1,5 +1,5 @@
 /**
- * Web search for pi 1.5.2+: native provider auth and pi-schema parameters.
+ * Web search for pi 1.5.2+: native provider auth and TypeBox parameters.
  * Common parameters live at the top level; advanced provider options live
  * under `options`. Credentials are resolved by pi's provider registry.
  */
