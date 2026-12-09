@@ -140,7 +140,7 @@ Pass A 结束时 `boundary.yaml` 的 `tasks` 为空，这是合法的中间状�
 
 - 每个批次最多 8 个任务，且必须**可独立验收**（批末所有验证命令能跑通）。
 - `plan.md` 详细写到当前批次为止；后续批次只列任务标题、粗略范围、依赖，标注 `未展开`。
-- 当前批次全部合入、验证通过后，重新进入本技能续写下一批（见"续写下一批"）。
+- 当前批次验收和终审都通过、全部合入后，重新进入本技能续写下一批（见"续写下一批"）。
 - 一批之内任务之间的依赖必须是 DAG；跨批次的依赖只能从旧批次指向新批次。
 
 不超过 8 个任务时，只有 1 个批次，直接写完。
@@ -323,7 +323,7 @@ generated:
 B1（8 个任务以内，可独立验收）→ 合入 → 续写 B2 → …
 ```
 
-`plan.md` 的"批次"一节列出全部批次的标题与粗略范围；只有当前批次展开为完整任务块。未展开的批次写明"未展开"。
+`plan.md` 的"批次"一节列出全部批次的标题与粗略范围；保留已完成批次的完整任务块，本次只展开当前批次。后续批次写明"未展开"。
 
 ### 单一职责
 
@@ -409,7 +409,7 @@ node scripts/check-boundary.mjs .agents/changes/<change-id>
 1. `tasks[].allowed` ⊆ `scope.allowed`；
 2. 没有自相矛盾的条目：allowed 条目不整体落在 `forbidden` / `restricted` / `tests.protected` 之内，任务 allowed 同理（部分重叠合法，按优先级处理，如允许 `tests/order/**` 同时保护 `tests/order/create_test.go`）；
 3. `tests.required` ⊆ `scope.allowed`，且不与 `tests.protected`、`forbidden`、`restricted` 相交；
-4. `generated[].source` ⊆ `scope.allowed`，`generated[].path` 不在 allowed 中，且有 `command`；
+4. `generated[].source` ⊆ `scope.allowed`，`generated[].path` 不在 allowed 中，且有 `command`。生成目标与 `forbidden`、`restricted`、`tests.protected` 任一相交即违规；
 5. `depends_on` 无环且引用存在的任务；
 6. `plan.md` 中每个 `文件与符号` 路径：被同任务的 `allowed` 覆盖，且不命中 `forbidden` / `restricted` / `tests.protected`；`生成` 行必须在 `generated` 中，其他动作不得指向生成文件；
 7. `plan.md` 的任务编号集合与 `boundary.yaml` 的 `tasks[].id` 相同；
@@ -635,11 +635,11 @@ blockers: []             # 阻塞的开放问题编号，如 [OQ1]；status 为 
 
 当前批次全部合入后：
 
-1. 读取最新的 `plan.md`、`boundary.yaml`、`requirement.md`、`design.md`。
-2. 检查上一批的实际结果：`git log` 确认每个任务都有对应 commit；运行本批的验收命令确认全部通过；对比 `basis.commit` 与当前提交。
-3. 上一批有任务未完成或验收不通过：不要续写下一批，先报告缺口。
+1. 读取最新的 `plan.md`、`boundary.yaml`、`requirement.md`、`design.md`。以展开下一批之前的 `boundary.yaml.batch` 确定待交接批次 `<B>`。
+2. 读取 `execution/batch-<B>/progress.md`。该文件缺失时，可读取标题中变更与批次都匹配的旧 `execution/progress.md`。只在最新批次结果为“验收 通过 — 终审 通过”且没有后续中止时续写。结果缺失时回到实施阶段补齐验收或终审；批次中止时按记录的退回阶段处理。
+3. 核对每个任务及最终受审提交（记录中的 `head`）均已合入；旧记录缺少 `head` 时从最终审查材料确认。按仓库合入方式核对提交历史或 squash 后的等价改动，重跑该批验收命令，对比 `basis.commit` 与当前提交。任务未完成或验收未通过时，停留在该批并报告缺口。
 4. 核对未展开批次的标题与依赖是否仍然成立；代码变化导致某任务不再必要时，删除它并在"冲突"中记录原因，不要静默丢弃。
-5. 展开下一批的完整任务块，回填 `boundary.yaml` 的 `tasks` 与 `batch`。
+5. 展开下一批的完整任务块，回填 `boundary.yaml` 的 `tasks` 与 `batch`，将 `basis.commit` 更新为本次规划依据的当前提交。
 6. 只允许**新增**任务和 allowed 项。要修改已存在的条目，说明当初边界定错，记录原因后重新执行 Pass A 与 Pass C。
 
 ---

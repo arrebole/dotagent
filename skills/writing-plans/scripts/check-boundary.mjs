@@ -67,6 +67,11 @@ const forbidden = asArray(scope.forbidden).map(norm);
 const tests = yaml.tests || {};
 const requiredTests = asArray(tests.required).map(norm);
 const protectedTests = asArray(tests.protected).map(norm);
+const protectedScopes = [
+  ['scope.forbidden', forbidden],
+  ['scope.restricted', restricted],
+  ['tests.protected', protectedTests],
+];
 const generated = asArray(yaml.generated).map((g) => ({
   path: norm(g?.path),
   source: norm(g?.source),
@@ -107,11 +112,7 @@ for (const p of restricted) {
 }
 for (const t of tasks) {
   for (const p of asArray(t.allowed).map(norm)) {
-    for (const [label, list] of [
-      ['scope.forbidden', forbidden],
-      ['scope.restricted', restricted],
-      ['tests.protected', protectedTests],
-    ]) {
+    for (const [label, list] of protectedScopes) {
       const hit = insideAny(p, list);
       if (hit) fail(`任务 ${t.id} 的 allowed「${p}」落在 ${label}「${hit}」之内`);
     }
@@ -139,6 +140,10 @@ for (const p of requiredTests) {
 
 // 4. generated
 for (const g of generated) {
+  for (const [label, list] of protectedScopes) {
+    const hit = list.find((q) => mayIntersect(g.path, q));
+    if (hit) fail(`generated 中的「${g.path}」命中 ${label}「${hit}」`);
+  }
   if (allowed.some((q) => coveredBy(g.path, q) === true)) {
     fail(`generated 中的「${g.path}」出现在 scope.allowed 中，生成文件不得手工编辑`);
   }
@@ -200,11 +205,7 @@ for (const t of tasks) {
     if (!taskAllowed.some((q) => coveredBy(f.path, q) === true)) {
       fail(`plan.md ${t.id} 的「${f.path}」不在该任务的 allowed 之内`);
     }
-    for (const [label, list] of [
-      ['scope.forbidden', forbidden],
-      ['scope.restricted', restricted],
-      ['tests.protected', protectedTests],
-    ]) {
+    for (const [label, list] of protectedScopes) {
       const hit = list.find((q) => mayIntersect(f.path, q));
       if (hit) fail(`plan.md ${t.id} 的「${f.path}」命中 ${label}「${hit}」（优先级高于 allowed）`);
     }

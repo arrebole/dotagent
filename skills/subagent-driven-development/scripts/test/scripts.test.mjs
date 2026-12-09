@@ -214,6 +214,20 @@ write('api/generated/order.pb.go', 'y\n');
 commit('x', 'api/generated/order.pb.go');
 expect('生成文件变更只提示', node('check-diff.mjs', '--batch', base), 0, '生成文件 api/generated/order.pb.go');
 
+for (const [path, rule] of [
+  ['deploy/prod.yaml', 'scope.forbidden'],
+  ['src/inventory/stock.go', 'scope.restricted'],
+  ['tests/order/create_test.go', 'tests.protected'],
+]) {
+  base = freshRepo();
+  writeFileSync(join(CHANGE, 'boundary.yaml'), BOUNDARY.replace('path: api/generated/order.pb.go', `path: ${path}`));
+  write(path, 'generated\n');
+  commit('regenerate', path);
+  for (const mode of ['T1', '--batch']) {
+    expect(`${mode} 拦截生成文件 ${path}`, node('check-diff.mjs', mode, base), 1, path, `命中 ${rule}`);
+  }
+}
+
 base = freshRepo();
 git('mv', 'src/order/state.go', 'src/inventory/state.go');
 git('commit', '-q', '-m', 'mv');

@@ -109,11 +109,11 @@ function judge(path) {
   if (p === execRel || p.startsWith(`${execRel}/`)) return '执行记录不得提交';
   if (p === changeRel || p.startsWith(`${changeRel}/`)) return '变更文档（plan.md、boundary.yaml 等）在实施阶段只读';
   const hit = (list) => list.find((q) => coveredBy(p, q) === true);
-  if (generated.some((g) => coveredBy(p, g) === true)) return null; // 生成文件单独提示
   let h;
   if ((h = hit(forbidden))) return `命中 scope.forbidden「${h}」`;
   if ((h = hit(restricted))) return `命中 scope.restricted「${h}」，需批准`;
   if ((h = hit(protectedTests))) return `命中 tests.protected「${h}」`;
+  if (hit(generated)) return null; // 生成命令可以更新 allowed 之外的产物
   if (!hit(allowed)) return `不在${batchMode ? ' scope.allowed' : `${taskId} 的 allowed`}之内（未列出即受限）`;
   return null;
 }

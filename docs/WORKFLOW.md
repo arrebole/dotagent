@@ -23,9 +23,9 @@ requirement-intake → code-explorer → architecture-design → writing-plans �
 
 `writing-plans` 同时负责变更边界、任务拆分和每个任务的代码级蓝图。拆任务和写蓝图必须在同一个上下文里反复调整才能定下来，所以不再拆成两个阶段。
 
-- `boundary.yaml` 具有规范效力：规定允许改什么、每个任务的沙箱是什么，越界即违规。
+- `boundary.yaml` 规定全局和各任务允许修改的路径。生成命令的输出同样须避开禁止路径、受限路径和受保护测试。
 - `plan.md` 中每个任务块自包含，直接交给一个新的实施子代理执行。
-- 一个变更超过 8 个任务时分批：每次只详细写出当前批次，合入后再回到 `writing-plans` 续写下一批。
+- 一个变更超过 8 个任务时分批：每次只详细写出当前批次。本批验收和终审均通过、提交合入后，再回到 `writing-plans` 续写下一批。
 - 用 `skills/writing-plans/scripts/check-boundary.mjs` 机械校验两份文件是否一致。
 
 ### 代码实现
@@ -33,9 +33,10 @@ requirement-intake → code-explorer → architecture-design → writing-plans �
 `subagent-driven-development` 作为编排者，按顺序把当前批次的任务逐个交给新的子代理，自己不写代码。支持 Claude Code 与 Codex。
 
 - 每个任务：生成简报 → 实施子代理提交 → `check-diff.mjs` 检查是否越界 → 编排者重跑验证命令 → 审查子代理审查 → 有问题则修复，最多 3 轮。
-- 批次末：批次边界检查、验收命令、用最强的模型做终审。
+- 每个任务首次审查覆盖任务起点到当前提交，包括首次越界或验证失败后的修复。已有完整审查结论后，复审覆盖此后尚未审查的改动。
+- 批次末运行边界检查和验收命令，再用最强的模型做终审。终审要求修改时只修一轮，然后重新验收并终审整个批次；仍未通过或终审要求退回时，中止并记录退回阶段。
 - 任务之间不停下来问用户；边界内的空白由编排者裁决并记录。命中停止条件时中止整个批次，退回对应阶段。
-- 进度记录在 `execution/progress.md`，上下文被压缩或中断后可以据此恢复。建议把 `.agents/changes/*/execution/` 加入 `.gitignore`。
+- 各批次的进度记录在 `execution/batch-<B>/progress.md`，中断后按批次恢复。旧版 `execution/progress.md` 仍按标题中的变更和批次读取。建议把 `.agents/changes/*/execution/` 加入 `.gitignore`。
 
 ### 停止与退回
 

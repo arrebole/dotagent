@@ -222,7 +222,7 @@ export function mayIntersect(a, b) {
   if (!hasGlob(a)) return globToRegex(b).test(a) || b === a;
   if (!hasGlob(b)) return globToRegex(a).test(b);
   if (coveredBy(a, b) === true || coveredBy(b, a) === true) return true;
-  const staticPrefix = (x) => x.split('*')[0];
+  const staticPrefix = (x) => x.split(/[*?]/)[0];
   const pa = staticPrefix(a);
   const pb = staticPrefix(b);
   return pa.startsWith(pb) || pb.startsWith(pa);
