@@ -2,12 +2,48 @@
 
 ## 从需求到实现长工作流
 
-需求对齐
-代码探索
-架构设计
-任务拆分
-细化任务
-代码实现
-测试验证
-代码审核
+每个阶段一个技能，均需手动触发（`/skill:<name>`）。产出统一放在 `.agents/changes/<change-id>/`，上一阶段的产出状态为 `READY` 后再进入下一阶段。
 
+| 阶段 | 技能 | 产出 |
+| --- | --- | --- |
+| 需求对齐 | `requirement-intake` | `requirement.md` |
+| 代码探索 | `code-explorer` | `discovery.md` |
+| 架构设计 | `architecture-design` | `design.md`、`architecture/`（LikeC4） |
+| 编写计划 | `writing-plans` | `boundary.yaml`、`plan.md` |
+| 代码实现 | `subagent-driven-development` | 每个任务一次 commit；`execution/`（执行记录） |
+| 代码审核 | （待实现） | |
+
+```text
+requirement-intake → code-explorer → architecture-design → writing-plans ⇄ subagent-driven-development → 代码审核
+                                                                 ↑                    │
+                                                                 └── 下一批次 ─────────┘
+```
+
+### 编写计划
+
+`writing-plans` 同时负责变更边界、任务拆分和每个任务的代码级蓝图。拆任务和写蓝图必须在同一个上下文里反复调整才能定下来，所以不再拆成两个阶段。
+
+- `boundary.yaml` 具有规范效力：规定允许改什么、每个任务的沙箱是什么，越界即违规。
+- `plan.md` 中每个任务块自包含，直接交给一个新的实施子代理执行。
+- 一个变更超过 8 个任务时分批：每次只详细写出当前批次，合入后再回到 `writing-plans` 续写下一批。
+- 用 `skills/writing-plans/scripts/check-boundary.mjs` 机械校验两份文件是否一致。
+
+### 代码实现
+
+`subagent-driven-development` 作为编排者，按顺序把当前批次的任务逐个交给新的子代理，自己不写代码。支持 Claude Code 与 Codex。
+
+- 每个任务：生成简报 → 实施子代理提交 → `check-diff.mjs` 检查是否越界 → 编排者重跑验证命令 → 审查子代理审查 → 有问题则修复，最多 3 轮。
+- 批次末：批次边界检查、验收命令、用最强的模型做终审。
+- 任务之间不停下来问用户；边界内的空白由编排者裁决并记录。命中停止条件时中止整个批次，退回对应阶段。
+- 进度记录在 `execution/progress.md`，上下文被压缩或中断后可以据此恢复。建议把 `.agents/changes/*/execution/` 加入 `.gitignore`。
+
+### 停止与退回
+
+任一阶段发现上游有问题，都不要自行修补，而是退回对应阶段：
+
+| 问题 | 退回 |
+| --- | --- |
+| 需求歧义 | `requirement-intake` |
+| 调查不足、组件无法对应到代码 | `code-explorer` |
+| 架构冲突、待定决策未解决 | `architecture-design` |
+| 需要扩张边界、任务拆分不可行 | `writing-plans` |

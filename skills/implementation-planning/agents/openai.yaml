@@ -1,6 +1,0 @@
-interface:
-  display_name: "Implementation Planning"
-  short_description: "基于需求、调查与架构设计，输出变更边界与任务拆解（implementation-plan.md + boundary.yaml），不改代码、不做架构决策"
-
-policy:
-  allow_implicit_invocation: false

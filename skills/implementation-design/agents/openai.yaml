@@ -1,6 +1,0 @@
-interface:
-  display_name: "Implementation Design"
-  short_description: "基于实施计划与变更边界，输出代码级实施蓝图 implementation-design.md（不改代码、不扩边界、不改架构）"
-
-policy:
-  allow_implicit_invocation: false
