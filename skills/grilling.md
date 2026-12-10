@@ -1,0 +1,1 @@
+npx skills add https://github.com/mattpocock/skills --skill grilling

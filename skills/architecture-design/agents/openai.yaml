@@ -1,6 +1,0 @@
-interface:
-  display_name: "Architecture Design"
-  short_description: "基于需求与代码库调查结果，输出架构决策 design.md 与 LikeC4 架构模型（不改代码、不拆任务）"
-
-policy:
-  allow_implicit_invocation: false

@@ -1,6 +1,0 @@
-interface:
-  display_name: "Code Explorer"
-  short_description: "基于已确认需求，以证据驱动方式调查现有代码库（只读，不设计方案）"
-
-policy:
-  allow_implicit_invocation: false

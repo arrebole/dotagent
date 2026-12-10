@@ -1,6 +1,0 @@
-interface:
-  display_name: "Writing Plans"
-  short_description: "基于需求、调查与架构设计，输出变更边界 boundary.yaml 与可交给子代理执行的任务蓝图 plan.md（不改代码、不做架构决策）"
-
-policy:
-  allow_implicit_invocation: false

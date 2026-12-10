@@ -1,6 +1,0 @@
-interface:
-  display_name: "Subagent-Driven Development"
-  short_description: "按 plan.md 当前批次逐任务派发实施子代理，每个任务经边界检查、验证重跑与独立审查，批次末验收与终审（编排者不写代码、不改计划）"
-
-policy:
-  allow_implicit_invocation: false
