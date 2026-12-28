@@ -4,6 +4,5 @@ agent config see [dotfiles](https://github.com/arrebole/dotfiles) .
 
 - [LLVM](docs/LLVM.md)
 - [PI EXTENSIONS](docs/EXTENSIONS.md)
-- [SKILS](docs/SKILLS.md)
+- [SKILS-MAPS](docs/SKILLS-MAP.md)
 - [PROMPTS](docs/PROMPTS.md)
-- [WORKFLOW](docs/WORKFLOW.md)

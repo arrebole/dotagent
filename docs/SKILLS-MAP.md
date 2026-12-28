@@ -1,7 +1,16 @@
 ## SKILLS
 
+| 项目 | 核心思想 | 关键词 |
+| --- | --- | --- |
+| **[superpowers](#obrasuperpowers)** | **不要让 Agent 直接写代码，用一套强制性的工程流程约束 Agent 从思考、规划到实现和验证。** | Workflow / TDD / Plan / Review |
+| **[matt Pocock Skills](#mattpocockskills)** | **不要让 Agent 自己脑补需求，通过持续追问把模糊需求逼成明确的工程问题。** | Grill / Requirements / Reasoning |
+| **[gstack](#garrytangstack)** | **让同一个 Agent 在不同阶段扮演不同专业角色，用“角色切换”模拟完整研发团队。** | CEO / Designer / Engineer / QA / Ship |
+| **[pstack](#backnotproppstack)** | **不要只 Review 代码，要主动攻击自己的实现、寻找证据、验证假设，并把错误转化成长期工程规则。** | Interrogate / Verify / Correct / Architect |
+| **[ponytail](#dietrichgebertponytail)** | **写新代码之前先寻找已有能力，优先复用、组合和简化，尽可能少写代码。** | Reuse / Simplicity / Anti-slop |
+| **[ECC](#affaan-mecc)** | **把 Agent 从一个会写代码的模型，升级成一个拥有 Skills、Hooks、Agents、Memory 和自动化机制的工程运行时。** | Runtime / Hooks / Memory / Agents |
 
-### mattpocock/skills
+
+### [mattpocock/skills](https://github.com/mattpocock/skills)
 
 | SKILL | 类型 | 作用 | 何时使用 |
 | --- | --- | --- | --- |
@@ -34,4 +43,12 @@
 | `wizard` | 工程 | 生成交互式 Bash 向导，一步步带人完成配置或迁移操作 | 有必须由人工执行的配置、密钥录入或迁移步骤时 |
 
 
-### cursor/pstack
+### [obra/superpowers](https://github.com/obra/superpowers)
+
+### [garrytan/gstack](https://github.com/garrytan/gstack)
+
+### [backnotprop/pstack](https://github.com/backnotprop/pstack)
+
+### [dietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail)
+
+### [affaan-m/ECC](https://github.com/affaan-m/ECC)
