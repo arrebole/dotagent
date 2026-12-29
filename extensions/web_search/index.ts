@@ -7,7 +7,7 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { createProvider, envApiKeyAuth, type ProviderStreams } from "@earendil-works/pi-ai";
 import { Container, Text } from "@earendil-works/pi-tui";
-import { missingKeyError } from "./config.ts";
+import { missingKeyError } from "./errors.ts";
 import exa from "./providers/exa.ts";
 import firecrawl from "./providers/firecrawl.ts";
 import tavily from "./providers/tavily.ts";

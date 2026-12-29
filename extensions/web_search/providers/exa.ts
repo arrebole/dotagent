@@ -1,4 +1,4 @@
-import { missingKeyError } from "../config.ts";
+import { missingKeyError } from "../errors.ts";
 import { formatExaResults } from "../formatters.ts";
 import { fetchWithTimeout } from "../http.ts";
 import type { SearchProviderAdapter, SearchRequest, SearchResult } from "./types.ts";
