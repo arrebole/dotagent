@@ -20,6 +20,7 @@
   },
   "include": [
     "web_search/**/*.ts",
+    "web_fetch/**/*.ts",
     "tests/**/*.ts"
   ],
   "exclude": [
