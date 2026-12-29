@@ -3,12 +3,11 @@ import { tmpdir, userInfo } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
-import { Type } from "typebox";
 import { type Report, REPORT_ENV } from "./reporter.ts";
 import { createRex } from "./rex.ts";
+import { type SubagentInput, subagentParameters, THINKING_LEVELS } from "./schema.ts";
 
 const MAX_AGENTS = 4;
-const THINKING_LEVELS = ["off", "minimal", "low", "medium", "high", "xhigh", "max"] as const;
 const REPORTER = fileURLToPath(new URL("./reporter.ts", import.meta.url));
 const PREAMBLE =
   "You are a subagent started by a main agent. You cannot see its conversation. " +
@@ -23,19 +22,6 @@ interface Agent {
   /** 已处理的最新报告时间。 */
   seen: number;
 }
-
-const parameters = Type.Object({
-  action: Type.Enum(["start", "send", "read", "list", "close"], { type: "string" }),
-  name: Type.Optional(Type.String({
-    pattern: "^[a-z0-9][a-z0-9-]{0,31}$",
-    description: 'Subagent name, e.g. "auth-research". Required except for list. close also accepts "all".',
-  })),
-  prompt: Type.Optional(Type.String({ minLength: 1, description: "start: self-contained task. send: follow-up message." })),
-  model: Type.Optional(Type.String({ description: "start only: model id (your current provider is preferred) or provider/id. Defaults to your current model." })),
-  thinking: Type.Optional(Type.Enum([...THINKING_LEVELS], {
-    type: "string", description: "start only: thinking level. Defaults to your current level.",
-  })),
-}, { additionalProperties: false });
 
 export default function subagentExtension(pi: ExtensionAPI) {
   const parentBlock = process.env.REX_BLOCK;
@@ -202,9 +188,9 @@ export default function subagentExtension(pi: ExtensionAPI) {
       "start: open a pane and run a task; returns immediately. send: follow up with an existing subagent. " +
       "read: get its latest report, including replies to the user. list: show all. close: close the pane and end it. " +
       `Subagents share your working directory but not your context. At most ${MAX_AGENTS} at once; they cannot start subagents.`,
-    parameters,
+    parameters: subagentParameters,
     executionMode: "sequential",
-    async execute(_toolCallId, params, signal, _onUpdate, ctx) {
+    async execute(_toolCallId, params: SubagentInput, signal, _onUpdate, ctx) {
       signal?.throwIfAborted();
       const reply = (text: string) => ({ content: [{ type: "text" as const, text }], details: undefined });
       const { action, name, prompt } = params;
