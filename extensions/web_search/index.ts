@@ -26,7 +26,7 @@ const authOnlyApi: ProviderStreams = {
   },
 };
 
-export default function websearchExtension(pi: ExtensionAPI) {
+export default function webSearchExtension(pi: ExtensionAPI) {
   for (const provider of Object.values(providers)) {
     pi.registerProvider(createProvider({
       id: provider.authId,
@@ -39,12 +39,12 @@ export default function websearchExtension(pi: ExtensionAPI) {
   }
 
   pi.registerTool({
-    name: "websearch",
+    name: "web_search",
     // exposure: "deferred",
     label: "Web Search",
     promptSnippet: "Search the web for up-to-date information",
     description:
-      // 开头的关键词供 tool_search（BM25）匹配；工具名 websearch 是单个词，无法命中 "web"/"search"。
+      // 开头的关键词供 tool_search（BM25）匹配。
       "Web search / internet search: search the web online for up-to-date web pages, news, research papers, PDFs, images and code. " +
       "Choose Tavily for news, finance, or quick lookups; Exa for semantic search, in-depth research, or structured output; " +
       "Firecrawl when you also need full page content, or to search code repositories, papers, PDFs, or images. " +
@@ -73,7 +73,7 @@ export default function websearchExtension(pi: ExtensionAPI) {
       const query = "query" in input && typeof input.query === "string" ? input.query : "";
       const text = context.lastComponent instanceof Text ? context.lastComponent : new Text("", 0, 0);
       text.setText(
-        theme.fg("toolTitle", theme.bold("websearch ")) +
+        theme.fg("toolTitle", theme.bold("web_search ")) +
         theme.fg("accent", provider) +
         " " +
         theme.fg("muted", query),

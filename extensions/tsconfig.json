@@ -19,7 +19,7 @@
     "skipLibCheck": true
   },
   "include": [
-    "websearch/**/*.ts",
+    "web_search/**/*.ts",
     "tests/**/*.ts"
   ],
   "exclude": [
