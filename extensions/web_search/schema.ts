@@ -1,9 +1,8 @@
 import { Type, type Static } from "typebox";
 import { searchOptions } from "./providers/options.ts";
-import { stringEnum } from "./string-enum.ts";
 
 export const searchParameters = Type.Object({
-  provider: stringEnum(["exa", "tavily", "firecrawl"], {
+  provider: Type.Enum(["exa", "tavily", "firecrawl"], { type: "string",
     description: "Search provider: Tavily for quick lookups, news, and finance; Exa for semantic search, in-depth research, and structured output; Firecrawl for search with full page content, or for code repositories, papers, PDFs, news, and images.",
   }),
   query: Type.String({ minLength: 1, description: "Search query; keep it focused on one specific question." }),
