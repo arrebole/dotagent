@@ -23,7 +23,7 @@ interface Agent {
   seen: number;
 }
 
-export default function subagentExtension(pi: ExtensionAPI) {
+export default function subagentsExtension(pi: ExtensionAPI) {
   const parentBlock = process.env.REX_BLOCK;
   if (!parentBlock) return; // 不在 rex 终端里，无法开窗格
 
@@ -48,12 +48,12 @@ export default function subagentExtension(pi: ExtensionAPI) {
   function changed() {
     if (dir) writeFileSync(statePath(), JSON.stringify([...agents.values()]), { mode: 0o600 });
     const running = [...agents.values()].filter((agent) => agent.pending).length;
-    ui?.setStatus("subagent", agents.size ? `subagents: ${agents.size} (${running} running)` : undefined);
+    ui?.setStatus("subagents", agents.size ? `subagents: ${agents.size} (${running} running)` : undefined);
   }
 
   function notifyMain(name: string, status: string, body: string) {
     pi.sendMessage(
-      { customType: "subagent", content: `[subagent ${name} ${status}]\n\n${body}`, display: true, details: { name, status } },
+      { customType: "subagents", content: `[subagent ${name} ${status}]\n\n${body}`, display: true, details: { name, status } },
       { triggerTurn: true, deliverAs: "steer" },
     );
   }
@@ -137,7 +137,7 @@ export default function subagentExtension(pi: ExtensionAPI) {
       cwd: ctx.cwd,
       env: { [REPORT_ENV]: reportPath(name) },
       command: [
-        "pi", "--name", `subagent: ${name}`, "-e", REPORTER, "--exclude-tools", "subagent",
+        "pi", "--name", `subagent: ${name}`, "-e", REPORTER, "--exclude-tools", "subagents",
         ctx.isProjectTrusted() ? "--approve" : "--no-approve", ...modelArgs, "--", PREAMBLE + prompt,
       ],
     });
@@ -176,12 +176,12 @@ export default function subagentExtension(pi: ExtensionAPI) {
   });
 
   pi.registerTool({
-    name: "subagent",
-    label: "Subagent",
+    name: "subagents",
+    label: "Subagents",
     promptSnippet: "Run tasks in parallel in separate pi agents, each in its own visible terminal pane",
     promptGuidelines: [
-      "After subagent start or send, do not poll or sleep: continue other work or end your turn. The result arrives as a message automatically.",
-      "Close each subagent with subagent close as soon as you no longer need it.",
+      "After subagents start or send, do not poll or sleep: continue other work or end your turn. The result arrives as a message automatically.",
+      "Close each subagent with subagents close as soon as you no longer need it.",
     ],
     description:
       "Manage subagents. Each is an interactive pi in a Rex pane beside you, and the user can talk to it directly. " +

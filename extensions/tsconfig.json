@@ -21,7 +21,7 @@
   "include": [
     "web_search/**/*.ts",
     "web_fetch/**/*.ts",
-    "subagent/**/*.ts"
+    "subagents/**/*.ts"
   ],
   "exclude": [
     "node_modules"

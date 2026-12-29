@@ -8,9 +8,9 @@ pi install git:github.com/arrebole/dotagent
 
 ## Extensions
 
-### Subagent
+### Subagents
 
-Runs each subagent as an interactive `pi` in a [Rex](https://www.superlogical.com/rex/docs) pane beside the main agent, so you can watch it and type to it directly. The `subagent` tool is only registered when pi runs inside a Rex terminal.
+Runs each subagent as an interactive `pi` in a [Rex](https://www.superlogical.com/rex/docs) pane beside the main agent, so you can watch it and type to it directly. The `subagents` tool is only registered when pi runs inside a Rex terminal.
 
 | Action | Effect |
 | --- | --- |
