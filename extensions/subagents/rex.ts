@@ -10,6 +10,8 @@ export interface SplitOptions {
   command: string[];
 }
 
+export type Rex = ReturnType<typeof createRex>;
+
 /** rex wait 在目标不存在时的退出码。 */
 const NOT_FOUND = 3;
 
@@ -38,8 +40,13 @@ export function createRex(pi: Pick<ExtensionAPI, "exec">, retryDelayMs = 5_000) 
     async send(block: string, text: string): Promise<void> {
       await run(["send", "--submit", "-b", block, "--", text]);
     },
+    /** 关闭窗格；窗格已不存在也算成功。 */
     async close(block: string): Promise<void> {
-      await run(["block", "close", block]);
+      try {
+        await run(["block", "close", block]);
+      } catch (error) {
+        if (!/not found/.test(String(error))) throw error;
+      }
     },
     async capture(block: string): Promise<string> {
       return run(["capture", "-b", block, "--trim"]);

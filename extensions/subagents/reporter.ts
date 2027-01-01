@@ -1,14 +1,5 @@
-import { renameSync, writeFileSync } from "node:fs";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
-
-export const REPORT_ENV = "PI_SUBAGENT_REPORT";
-
-export interface Report {
-  at: number;
-  text: string;
-  error?: string;
-  sessionFile?: string;
-}
+import { type Report, REPORT_ENV, writeReport } from "./report.ts";
 
 /** 仅由子代理进程通过 `pi -e` 加载：每次运行结束后，把最后一条回复写入报告文件。 */
 export default function subagentReporter(pi: ExtensionAPI) {
@@ -29,9 +20,6 @@ export default function subagentReporter(pi: ExtensionAPI) {
         sessionFile: ctx.sessionManager.getSessionFile(),
       };
     }
-    if (!report) return;
-    // 先写临时文件再改名，避免主代理读到半截内容。
-    writeFileSync(`${file}.tmp`, JSON.stringify(report), { mode: 0o600 });
-    renameSync(`${file}.tmp`, file);
+    if (report) writeReport(file, report);
   });
 }
