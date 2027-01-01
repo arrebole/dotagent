@@ -1,3 +1,4 @@
+import { setTimeout as sleep } from "node:timers/promises";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
 export interface SplitOptions {
@@ -9,7 +10,10 @@ export interface SplitOptions {
   command: string[];
 }
 
-export function createRex(pi: Pick<ExtensionAPI, "exec">) {
+/** rex wait 在目标不存在时的退出码。 */
+const NOT_FOUND = 3;
+
+export function createRex(pi: Pick<ExtensionAPI, "exec">, retryDelayMs = 5_000) {
   async function run(args: string[]): Promise<string> {
     const result = await pi.exec("rex", args, { timeout: 15_000 });
     if (result.code !== 0) {
@@ -40,9 +44,16 @@ export function createRex(pi: Pick<ExtensionAPI, "exec">) {
     async capture(block: string): Promise<string> {
       return run(["capture", "-b", block, "--trim"]);
     },
-    /** 一直等到窗格内的程序退出或窗格被关闭。 */
+    /**
+     * 一直等到窗格内的程序退出、窗格被关闭或 signal 中止；rex 自身故障（如断连）时重试。
+     * 退出码会与子进程自己的退出码混淆，只有真正结束时 stdout 才有 JSON，因此以 stdout 为准。
+     */
     async waitForExit(block: string, signal: AbortSignal): Promise<void> {
-      await pi.exec("rex", ["wait", block, "--json"], { signal });
+      while (!signal.aborted) {
+        const { code, stdout } = await pi.exec("rex", ["wait", block, "--json"], { signal });
+        if (stdout.trim() || code === NOT_FOUND) return;
+        await sleep(retryDelayMs, undefined, { signal }).catch(() => {});
+      }
     },
   };
 }

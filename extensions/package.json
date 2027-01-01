@@ -6,7 +6,7 @@
   "homepage": "https://github.com/arrebole/dotagent#readme",
   "scripts": {
     "check": "tsc --noEmit",
-    "test": "node --test \"web-search/**/*.test.ts\""
+    "test": "node --test \"web-search/**/*.test.ts\" \"subagents/**/*.test.ts\""
   },
   "engines": {
     "node": ">=22.19.0"
