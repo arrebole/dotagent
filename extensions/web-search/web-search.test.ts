@@ -99,3 +99,28 @@ test("工具在缺少密钥时提示登录，不发出请求", async (t) => {
   }
   assert.equal(calls.length, 0);
 });
+
+for (const provider of [exa, tavily, firecrawl]) {
+  test(`${provider.name} 的报错会隐去密钥并限制长度`, async (t) => {
+    mockFetch(t, () => new Response(`bad key ${KEY} ${"x".repeat(5000)}`, { status: 401 }));
+    await assert.rejects(search(provider, { query: "q" }), (error: Error) => {
+      assert.match(error.message, /API error \(401\): bad key \[redacted\]/);
+      assert.ok(!error.message.includes(KEY));
+      assert.ok(error.message.length < 2100);
+      return true;
+    });
+  });
+
+  test(`${provider.name} 返回非 JSON 或非对象响应时给出明确提示`, async (t) => {
+    let body = "<html>";
+    mockFetch(t, () => new Response(body));
+    await assert.rejects(search(provider, { query: "q" }), /返回非 JSON 响应 \(HTTP 200\)/);
+    body = "null";
+    await assert.rejects(search(provider, { query: "q" }), /响应格式异常 \(HTTP 200\)/);
+  });
+}
+
+test("Firecrawl 以 HTTP 200 返回失败时同样隐去密钥", async (t) => {
+  mockFetch(t, () => Response.json({ success: false, error: `invalid ${KEY}` }));
+  await assert.rejects(search(firecrawl, { query: "q" }), /^Error: Firecrawl API error \(200\): invalid \[redacted\]$/);
+});

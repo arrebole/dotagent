@@ -1,6 +1,6 @@
 import { validateDateRange } from "../dates.ts";
 import { formatFirecrawlResults } from "../formatters.ts";
-import { fetchWithTimeout } from "../http.ts";
+import { fetchWithTimeout, providerError, readJson } from "../http.ts";
 import type { SearchProviderAdapter, SearchRequest, SearchResult } from "./types.ts";
 
 const baseUrl = "https://api.firecrawl.dev";
@@ -81,14 +81,10 @@ async function executeSearch(request: SearchRequest, apiKey: string, signal?: Ab
     body: JSON.stringify(body),
     timeoutMs: serverTimeoutMs + 10_000,
   }, signal);
-  if (!response.ok) {
-    const errText = await response.text().catch(() => "unknown error");
-    throw new Error(`Firecrawl API error (${response.status}): ${errText}`);
-  }
-
-  const data = (await response.json()) as Record<string, unknown>;
+  const data = await readJson("Firecrawl", response, apiKey);
   if (data.success === false) {
-    throw new Error(`Firecrawl API error: ${typeof data.error === "string" ? data.error : JSON.stringify(data)}`);
+    const message = typeof data.error === "string" ? data.error : JSON.stringify(data);
+    throw providerError("Firecrawl", response.status, message, apiKey);
   }
   const results = (data.data ?? {}) as Record<string, unknown>;
   const count = (key: string) => Array.isArray(results[key]) ? (results[key] as unknown[]).length : 0;

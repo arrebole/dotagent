@@ -1,6 +1,6 @@
 import { validateDateRange } from "../dates.ts";
 import { formatTavilyResults } from "../formatters.ts";
-import { fetchWithTimeout } from "../http.ts";
+import { fetchWithTimeout, readJson } from "../http.ts";
 import type { SearchProviderAdapter, SearchRequest, SearchResult } from "./types.ts";
 
 const baseUrl = "https://api.tavily.com";
@@ -49,12 +49,7 @@ async function executeSearch(request: SearchRequest, apiKey: string, signal?: Ab
     body: JSON.stringify(body),
     timeoutMs: 60_000,
   }, signal);
-  if (!response.ok) {
-    const errText = await response.text().catch(() => "unknown error");
-    throw new Error(`Tavily API error (${response.status}): ${errText}`);
-  }
-
-  const data = (await response.json()) as Record<string, unknown>;
+  const data = await readJson("Tavily", response, apiKey);
   return {
     content: [{ type: "text", text: formatTavilyResults(data, includeRawContent !== false) }],
     details: {
