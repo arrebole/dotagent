@@ -1,4 +1,4 @@
-import { missingKeyError } from "../errors.ts";
+import { validateDateRange } from "../dates.ts";
 import { formatTavilyResults } from "../formatters.ts";
 import { fetchWithTimeout } from "../http.ts";
 import type { SearchProviderAdapter, SearchRequest, SearchResult } from "./types.ts";
@@ -9,19 +9,11 @@ function validate(request: SearchRequest): void {
   if (request.numResults !== undefined && request.numResults > 20) {
     throw new Error("Tavily 的 numResults 最大为 20，请调整参数后重试。");
   }
-  const datePattern = /^\d{4}-\d{2}-\d{2}$/;
-  for (const [name, value] of [["startDate", request.startDate], ["endDate", request.endDate]] as const) {
-    if (value !== undefined && !datePattern.test(value)) {
-      throw new Error(`Tavily 的 ${name} 必须使用 YYYY-MM-DD 格式。`);
-    }
-  }
-  if (request.startDate && request.endDate && request.startDate > request.endDate) {
-    throw new Error("Tavily 的 startDate 不能晚于 endDate。");
-  }
+  validateDateRange("Tavily", request);
 }
 
 async function executeSearch(request: SearchRequest, apiKey: string, signal?: AbortSignal): Promise<SearchResult> {
-  if (!apiKey) throw missingKeyError(tavily);
+  validate(request);
   const opts = request.options ?? {};
   const includeAnswer = opts.includeAnswer === false ? false : opts.answerDepth ?? opts.includeAnswer ?? true;
   const includeRawContent = opts.includeRawContent === false
@@ -83,7 +75,6 @@ const tavily = {
   apiKeyEnv: "TAVILY_API_KEY",
   authId: "api.tavily.com/default",
   baseUrl,
-  validate,
   executeSearch,
 } satisfies SearchProviderAdapter;
 

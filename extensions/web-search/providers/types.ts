@@ -13,6 +13,6 @@ export interface SearchProviderAdapter {
   apiKeyEnv: string;
   authId: string;
   baseUrl: string;
-  validate?(request: SearchRequest): void;
+  /** 自行校验请求，不合法时在发出网络请求前抛错。apiKey 由调用方保证非空。 */
   executeSearch(request: SearchRequest, apiKey: string, signal?: AbortSignal): Promise<SearchResult>;
 }

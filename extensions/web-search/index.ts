@@ -59,7 +59,6 @@ export default function webSearchExtension(pi: ExtensionAPI) {
       signal?.throwIfAborted();
       const { provider: providerId, ...request } = params;
       const provider = providers[providerId];
-      provider.validate?.(request);
       const resolvedAuth = await ctx.modelRegistry.getProviderAuth(provider.authId);
       signal?.throwIfAborted();
       const apiKey = resolvedAuth?.auth.apiKey?.trim();

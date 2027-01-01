@@ -5,7 +5,8 @@
   "type": "module",
   "homepage": "https://github.com/arrebole/dotagent#readme",
   "scripts": {
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "test": "node --test \"web-search/**/*.test.ts\""
   },
   "engines": {
     "node": ">=22.19.0"

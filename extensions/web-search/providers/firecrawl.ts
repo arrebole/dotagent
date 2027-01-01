@@ -1,4 +1,4 @@
-import { missingKeyError } from "../errors.ts";
+import { validateDateRange } from "../dates.ts";
 import { formatFirecrawlResults } from "../formatters.ts";
 import { fetchWithTimeout } from "../http.ts";
 import type { SearchProviderAdapter, SearchRequest, SearchResult } from "./types.ts";
@@ -20,15 +20,7 @@ function validate(request: SearchRequest): void {
   if (request.includeDomains?.length && request.excludeDomains?.length) {
     throw new Error("Firecrawl 不支持同时使用 includeDomains 和 excludeDomains。");
   }
-  const datePattern = /^\d{4}-\d{2}-\d{2}$/;
-  for (const [name, value] of [["startDate", request.startDate], ["endDate", request.endDate]] as const) {
-    if (value !== undefined && !datePattern.test(value)) {
-      throw new Error(`Firecrawl 的 ${name} 必须使用 YYYY-MM-DD 格式。`);
-    }
-  }
-  if (request.startDate && request.endDate && request.startDate > request.endDate) {
-    throw new Error("Firecrawl 的 startDate 不能晚于 endDate。");
-  }
+  validateDateRange("Firecrawl", request);
   if (opts.timeRange && (request.startDate || request.endDate)) {
     throw new Error("Firecrawl 的 timeRange 不能与 startDate/endDate 同时使用。");
   }
@@ -61,7 +53,7 @@ function buildTbs(request: SearchRequest): string | undefined {
 }
 
 async function executeSearch(request: SearchRequest, apiKey: string, signal?: AbortSignal): Promise<SearchResult> {
-  if (!apiKey) throw missingKeyError(firecrawl);
+  validate(request);
   const opts = request.options ?? {};
   // 抓取正文明显更慢，服务端超时放宽；客户端超时留出余量，避免先于服务端中断。
   const serverTimeoutMs = opts.scrape ? 90_000 : 60_000;
@@ -121,7 +113,6 @@ const firecrawl = {
   apiKeyEnv: "FIRECRAWL_API_KEY",
   authId: "api.firecrawl.dev/default",
   baseUrl,
-  validate,
   executeSearch,
 } satisfies SearchProviderAdapter;
 

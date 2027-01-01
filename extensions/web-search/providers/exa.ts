@@ -1,4 +1,3 @@
-import { missingKeyError } from "../errors.ts";
 import { formatExaResults } from "../formatters.ts";
 import { fetchWithTimeout } from "../http.ts";
 import type { SearchProviderAdapter, SearchRequest, SearchResult } from "./types.ts";
@@ -6,7 +5,6 @@ import type { SearchProviderAdapter, SearchRequest, SearchResult } from "./types
 const baseUrl = "https://api.exa.ai";
 
 async function executeSearch(request: SearchRequest, apiKey: string, signal?: AbortSignal): Promise<SearchResult> {
-  if (!apiKey) throw missingKeyError(exa);
   const opts = request.options ?? {};
 
   const body: Record<string, unknown> = {
